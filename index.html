@@ -3,8 +3,9 @@
 
 <head>
     <meta charset="utf-8">
-    <meta property="og:image" content="https://tympanix.github.io/pattern-lock-js/mockup.jpg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Pattern Lock Demo</title>
+
     <style media="screen">
         * {
             box-sizing: border-box;
@@ -21,6 +22,8 @@
 
         body {
             font-family: 'Varela Round', sans-serif;
+            background: #111;
+            color: #fff;
         }
 
         .container {
@@ -33,74 +36,187 @@
             margin: 0;
             height: 15vh;
             line-height: 15vh;
-            text-align: center;
             font-size: 6vh;
+            color: #fff;
+            font-weight: 400;
+            letter-spacing: 0.02em;
+        }
 
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 0 16px 8px;
+            min-height: 8vh;
+        }
+
+        .controls label {
+            font-size: 2.4vh;
+        }
+
+        .controls input {
+            width: 90px;
+            padding: 8px 10px;
+            font-size: 2.2vh;
+            font-family: inherit;
+            border: none;
+            border-radius: 6px;
+            background: #222;
+            color: #fff;
+            text-align: center;
+        }
+
+        .controls input:focus {
+            outline: 2px solid #4ade80;
+        }
+
+        .controls button {
+            padding: 8px 18px;
+            font-size: 2.2vh;
+            font-family: inherit;
+            border: none;
+            border-radius: 6px;
+            background: #4ade80;
+            color: #111;
+            cursor: pointer;
+        }
+
+        .controls button:hover {
+            background: #6ee79a;
+        }
+
+        #grid-message {
+            font-size: 2vh;
+            color: #f87171;
+            min-width: 1px;
         }
 
         #lock {
             width: 100%;
-            height: calc(100% - 15vh);
-            padding-bottom: 12vh;
+            height: calc(100% - 15vh - 8vh);
+            padding-bottom: 6vh;
             min-height: 120px;
-        }
-
-        .stars {
-            margin: auto;
             display: block;
         }
-    </style>
 
-    <!-- build:css styles.css -->
-    <link rel="stylesheet" href="patternlock.css">
-    <!-- endbuild -->
+        /* ── Override patternlock defaults for dark theme ── */
+        svg.patternlock g.lock-lines line {
+            stroke: rgba(255, 255, 255, 0.7);
+            stroke-width: 1.5;
+            stroke-linecap: round;
+            opacity: 1;
+        }
+
+        svg.patternlock g.lock-dots circle {
+            fill: rgba(255, 255, 255, 0.85);
+            stroke: transparent;
+            stroke-width: 13.5;
+        }
+
+        svg.patternlock g.lock-actives circle {
+            fill: white;
+            opacity: 0.25;
+            animation: lock-activate-dot .15s 0s ease 1;
+            transform-origin: center;
+        }
+
+        svg.patternlock.success g.lock-lines line {
+            stroke: #4ade80;
+        }
+        svg.patternlock.success g.lock-actives circle {
+            fill: #4ade80;
+        }
+
+        svg.patternlock.error g.lock-lines line {
+            stroke: #f87171;
+        }
+        svg.patternlock.error g.lock-actives circle {
+            fill: #f87171;
+        }
+
+        @keyframes lock-activate-dot {
+            0%   { transform: scale(0); }
+            75%  { transform: scale(1.1); }
+            100% { transform: scale(1.0); }
+        }
+    </style>
 
     <link href="https://fonts.googleapis.com/css?family=Varela+Round" rel="stylesheet">
 </head>
 
 <body>
-    <a href="https://github.com/Tympanix/pattern-lock-js">
-        <img style="position: absolute; top: 0; right: 0; border: 0;" src="https://camo.githubusercontent.com/365986a132ccd6a44c23a9169022c0b5c890c387/68747470733a2f2f73332e616d617a6f6e6177732e636f6d2f6769746875622f726962626f6e732f666f726b6d655f72696768745f7265645f6161303030302e706e67" alt="Fork me on GitHub" data-canonical-src="https://s3.amazonaws.com/github/ribbons/forkme_right_red_aa0000.png">
-    </a>
     <div class="container">
         <h1>pattern-lock-js</h1>
-        <iframe class="stars" src="https://ghbtns.com/github-btn.html?user=tympanix&repo=pattern-lock-js&type=star&count=true&size=large" frameborder="0" scrolling="0" width="160px" height="30px"></iframe>
+
+        <div class="controls">
+            <label for="grid-size">Grid size:</label>
+            <input type="text" id="grid-size" placeholder="e.g. 3" autocomplete="off" />
+            <button id="generate">Generate</button>
+            <span id="grid-message"></span>
+        </div>
+
         <svg class="patternlock" id="lock" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
             <g class="lock-actives"></g>
             <g class="lock-lines"></g>
-            <g class="lock-dots">
-                <circle cx="20" cy="20" r="2"/>
-                <circle cx="50" cy="20" r="2"/>
-                <circle cx="80" cy="20" r="2"/>
-
-                <circle cx="20" cy="50" r="2"/>
-                <circle cx="50" cy="50" r="2"/>
-                <circle cx="80" cy="50" r="2"/>
-
-                <circle cx="20" cy="80" r="2"/>
-                <circle cx="50" cy="80" r="2"/>
-                <circle cx="80" cy="80" r="2"/>
-            </g>
-        <svg>
+            <g class="lock-dots"></g>
+        </svg>
     </div>
 
+    <!--
+        jQuery: loaded from CDN so it always works regardless of local folder structure.
+        patternlock.js needs jQuery to be present as a global before it runs.
+    -->
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="patternlock.js"></script>
 
-    <!-- build:js vendor.js -->
-    <script src="bower_components/jquery/dist/jquery.js" charset="utf-8"></script>
-    <!-- endbuild -->
+    <script>
+        var lock = null;
 
-    <!-- build:js patternlock.js -->
-    <script src="patternlock.js" charset="utf-8"></script>
-    <!-- endbuild -->
+        var input   = document.getElementById('grid-size');
+        var button  = document.getElementById('generate');
+        var message = document.getElementById('grid-message');
 
-    <script type="text/javascript">
-    var e = document.getElementById('lock')
-    var p = new PatternLock(e, {
-        onPattern: function() {
-            this.success()
+        // Build an N x N pattern grid after validating the user's input.
+        function generateGrid() {
+            var raw = input.value.trim();
+
+            // Accept only whole numbers >= 3.
+            // Reject blanks, decimals (2.5), non-numbers, and anything below 3.
+            var n = Number(raw);
+            if (raw === '' || !Number.isInteger(n) || n < 3) {
+                message.textContent = 'Enter whole numbers from 3 to n';
+                return;
+            }
+
+            message.textContent = '';
+
+            // Remove handlers from any previous instance so they don't stack up.
+            $('#lock').off('touchstart mousedown touchmove mousemove');
+
+            // Draw the dots, then (re)attach the pattern lock behaviour.
+            PatternLock.buildGrid('#lock', n);
+            lock = new PatternLock('#lock', {
+                vibrate: true,
+                onPattern: function(pattern) {
+                    console.log('Pattern:', pattern);
+                    // Always show success — mirror the original demo behaviour
+                    this.success();
+                }
+            });
         }
-    });
+
+        button.addEventListener('click', generateGrid);
+        input.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') generateGrid();
+        });
+
+        // Start with the classic 3x3 grid.
+        input.value = '3';
+        generateGrid();
     </script>
+
 </body>
 
 </html>

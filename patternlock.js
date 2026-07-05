@@ -248,6 +248,32 @@
         vibrate: true,
     }
 
+    // Build an N x N grid of dots inside the given SVG element.
+    // Clears any existing dots/lines/actives and lays out `n` rows and
+    // `n` columns of <circle> elements evenly within the 0..100 viewBox.
+    PatternLock.buildGrid = function (element, n) {
+        var svg = $(element)
+        var margin = 20               // keep dots away from the edges
+        var span = 100 - margin * 2   // usable area (20..80)
+        var step = n > 1 ? span / (n - 1) : 0
+        var radius = Math.max(1, Math.min(2.5, 18 / n))
+
+        // Reset the three layers the pattern lock relies on.
+        svg.find('.lock-actives').empty()
+        svg.find('.lock-lines').empty()
+        var dotsGroup = svg.find('.lock-dots').empty()
+
+        for (var row = 0; row < n; row++) {
+            for (var col = 0; col < n; col++) {
+                var circle = document.createElementNS(svgns, 'circle')
+                circle.setAttribute('cx', margin + col * step)
+                circle.setAttribute('cy', margin + row * step)
+                circle.setAttribute('r', radius)
+                dotsGroup.append(circle)
+            }
+        }
+    }
+
 
     return PatternLock
 }));
